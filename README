@@ -1,0 +1,25 @@
+0- Get a AWS profile to instruct TF of what AWS account to play with, and what permission to use.
+
+1- Edit the "terraform.tfvars" file with full path to the binaries that will be uploaded to S3
+   IMPORTANT: Make sure you get the correct Rapid 7 version. This is essential for Linux installation of the Rapid7 agent.
+
+2- Navigate to the root folder and do the following:
+	a- terraform init (Initialize TF ... .terraform folder will be created)
+	b- terraform plan (Tells you what's about to happen)
+	c- terraform apply (Actually apply the change. You will be prompted to conform. --auto-approve switch to NOT get prompted)
+
+3- Set up the state file to the S3 backup
+   By default, TF stores the state file locally. After Step 2, you will see "terraform.tfstate" in the root folder. It's highly recommended to have it in S3 for future use (change or deleltion of resource)
+	a- edit the "backend.tf" file with the current backup name, region and profile
+	b- Uncomment all the lines and save the backend file
+	b- terraform init (This will detect the backend change from local to remote S3. Acknowledge by entering "yes" to complete the move)
+
+   PS: Once done, you can later specify the existing backend to use during initialization. Handy if/when you need to make future changes to the resources.
+
+
+4- Cleanup for future use in another account/region
+	a- Delete everyhting in the root folder except main.tf, variables.tf, backend.tf, outputs.tf and terraform.tfvars
+	b- Remove the S3 bucket name from the "backend.tf" file along with region and profile name
+	c- Comment out all the lines in the "backend.tf" file.
+
+5- Room for improvement by using terragrunt and .tfbackend file to eliminate some of the redundant steps above.
